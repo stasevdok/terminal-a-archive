@@ -4,7 +4,7 @@ import { base } from '../lib/model';
 export const metadata: Metadata = {
   title: 'Архив Терминала А',
   description: 'Артефакты, люди, события и подборки ЦСИ «Терминал А»',
-  icons: { icon: base + '/ui/logo.svg' },
+  icons: { icon: { url: base + '/ui/favicon.svg', type: 'image/svg+xml', sizes: 'any' } },
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#ebebe7' };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
