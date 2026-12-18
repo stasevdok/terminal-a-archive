@@ -1,3 +1,4 @@
+import { typeset } from '../../lib/typography';
 import { base, sections, sectionHash, available, src, type Item, type Media } from '../../lib/model';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
@@ -177,9 +178,10 @@ export function NotReady() {
         <div>4</div>
         <div>40</div>
       </div>
-      <h1>Раздел в разработке</h1>
+      <h1>Раздел в разработке</h1>
       <a className="btn" href={base + '/#/catalog'}>
-        <Icon name="back" />К каталогу артефактов
+        <Icon name="back" />
+        К каталогу артефактов
       </a>
     </main>
   );
@@ -205,7 +207,7 @@ export function Card({ item: a, staff, from }: { item: Item; staff: boolean; fro
       </div>
       <div className="tileCaption">
         <div>
-          {a.title}
+          {typeset(a.title)}
           {staff && <small>{a.visible ? 'Публичный' : 'Внутренний'} доступ</small>}
         </div>
         <Icon name="arrow" />
@@ -245,8 +247,18 @@ export function Thumbs({
   current: number;
   onClick: (i: number) => void;
 }) {
+  const strip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const rail = strip.current;
+    const thumb = rail?.children[current];
+    if (!rail || !thumb) return;
+    const visible = rail.getBoundingClientRect();
+    const selected = thumb.getBoundingClientRect();
+    if (selected.left < visible.left) rail.scrollLeft += selected.left - visible.left;
+    else if (selected.right > visible.right) rail.scrollLeft += selected.right - visible.right;
+  }, [current, files]);
   return (
-    <div className="thumbs">
+    <div className="thumbs" ref={strip}>
       {files.map((m, i) => (
         <button
           key={i}

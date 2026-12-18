@@ -75,7 +75,13 @@ export function codeFor(n: number, c: string) {
 }
 export const src = (m: Media) =>
   m.src.startsWith('data:') ? m.src : base + '/archive/' + m.src + '.jpg';
-export const normalize = (s: string) => s.toLocaleLowerCase('ru').replace(/ё/g, 'е').trim();
+export const normalize = (s: string) =>
+  s
+    .toLocaleLowerCase('ru')
+    .replace(/ё/g, 'е')
+    .replace(/\u2011/g, '-')
+    .replace(/\u00a0/g, ' ')
+    .trim();
 export const uniq = (list: string[]) => Array.from(new Set(list.filter(Boolean)));
 export const available = (a: Item) => a.published && a.visible;
 export const sectionHash = (k: string, v = '') => '#/' + k + (v ? '/' + encodeURIComponent(v) : '');

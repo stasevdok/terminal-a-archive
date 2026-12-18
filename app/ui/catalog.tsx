@@ -1,3 +1,4 @@
+import { typeset } from '../../lib/typography';
 import { useState } from 'react';
 import {
   categories,
@@ -168,7 +169,9 @@ export function Catalog(props: Props) {
               >
                 <option value="">{fields[k][1]}</option>
                 {opts[k].map((v) => (
-                  <option key={v}>{v}</option>
+                  <option key={v} value={v}>
+                    {typeset(v)}
+                  </option>
                 ))}
               </select>
               <Icon name="select" />
@@ -200,7 +203,7 @@ export function Catalog(props: Props) {
               <span className="code">{a.code}</span>
               <span className="rowTitle">
                 {a.files.length > 0 && <img src={src(a.files[0])} alt="" />}
-                {a.title}
+                {typeset(a.title)}
               </span>
               <span className="dim">{a.date}</span>
               <Status item={a} />
@@ -233,7 +236,7 @@ export function Directory({ items, group, query }: { items: Item[]; group: Group
         return (
           <a className="directory" key={name} href={sectionHash(group, name)}>
             <span>
-              {name}
+              {typeset(name)}
               <sup>[{matches.length}]</sup>
             </span>
             <span className="dirSamples">

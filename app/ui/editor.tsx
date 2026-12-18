@@ -1,3 +1,4 @@
+import { typeset } from '../../lib/typography';
 import { useEffect, useRef, useState } from 'react';
 import {
   categories,
@@ -14,7 +15,7 @@ import {
   type Item,
 } from '../../lib/model';
 import { readPhoto } from '../../lib/storage';
-import { Dialog, FactsRow, Icon, Missing, Thumbs } from './common';
+import { Dialog, FactsRow, Icon, Thumbs } from './common';
 
 function Clear({ name, onClick }: { name: string; onClick: () => void }) {
   return (
@@ -126,7 +127,7 @@ function Picker({
                 aria-pressed={chosen.includes(s)}
                 onClick={() => toggle(s)}
               >
-                {s}
+                {typeset(s)}
                 <Icon name={chosen.includes(s) ? 'close' : 'plus'} />
               </button>
             ))}
@@ -278,7 +279,6 @@ export function Editor({
             <Icon name="radio" />
             {data[k] === Boolean(i) && <Icon name={k === 'visible' ? 'radio-dot' : 'radio-checked'} />}
           </span>
-          {k === 'published' && !i && <Missing />}
           {s}
         </button>
       ))}
@@ -362,7 +362,7 @@ export function Editor({
                   className={!data[k].length ? 'dim' : ''}
                 >
                   {data[k].length ? (
-                    <span>{data[k].join(', ')}</span>
+                    <span>{typeset(data[k].join(', '))}</span>
                   ) : (
                     ['Добавить человека', 'Добавить событие', 'Добавить в подборку'][i]
                   )}
@@ -481,7 +481,7 @@ export function Editor({
         <Dialog title="Удаление артефакта" close={() => askRemove(false)}>
           <div className="confirm">
             <h2>Удалить артефакт?</h2>
-            <p>{item?.title}</p>
+            <p>{typeset(item?.title || '')}</p>
             <div>
               <button className="btn" onClick={() => askRemove(false)}>
                 Отменить

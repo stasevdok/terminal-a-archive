@@ -1,3 +1,4 @@
+import { typeset } from '../../lib/typography';
 import { useEffect, useState } from 'react';
 import {
   sectionHash,
@@ -18,7 +19,7 @@ function Relations({ group, names }: { group: Group; names: string[] }) {
     <FactsRow label={sections[group]} kind={'links ' + (group === 'people' ? 'inline' : '')}>
       {names.map((name) => (
         <a key={name} href={sectionHash(group, name)}>
-          {name}
+          {typeset(name)}
           {group !== 'people' && <Icon name="arrow" />}
         </a>
       ))}
@@ -47,11 +48,11 @@ export function GroupPage({
           <div className="crumbs">
             <a href={sectionHash(kind)}>{sections[kind]}</a>
           </div>
-          <h1>{name}</h1>
+          <h1>{typeset(name)}</h1>
         </FactsRow>
         {feature && (
           <FactsRow label="История" kind="desc">
-            {quote}
+            {typeset(quote)}
           </FactsRow>
         )}
         {groups
@@ -97,27 +98,57 @@ export function Artifact({
   };
   useEffect(() => {
     const handle = (e: KeyboardEvent) => {
-      if (!full || !a.files.length) return;
-      if (e.key === 'ArrowLeft') step(-1);
-      if (e.key === 'ArrowRight') step(1);
+      if (
+        e.defaultPrevented ||
+        e.altKey ||
+        e.metaKey ||
+        e.ctrlKey ||
+        (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') ||
+        (e.target instanceof HTMLElement &&
+          e.target.closest('input, textarea, select, [contenteditable]'))
+      )
+        return;
+      const direction = e.key === 'ArrowLeft' ? -1 : 1;
+      if (e.shiftKey) {
+        const other = arr[rank + direction];
+        if (!full && other) {
+          e.preventDefault();
+          location.hash = hrefFor(other, false, source.href);
+        }
+      } else if (a.files.length > 1) {
+        e.preventDefault();
+        step(direction);
+      }
     };
     window.addEventListener('keydown', handle);
     return () => window.removeEventListener('keydown', handle);
-  }, [full, a.files.length]);
+  }, [full, a.files.length, arr, rank, source.href]);
+
   const controls = file && (
     <>
-      <Thumbs
-        files={a.files}
-        current={index}
-        onClick={(i) => {
-          setZoom(false);
-          setIndex(i);
-        }}
-      />
-      <span className="counter">
+      <span className="counter" aria-live="polite" aria-atomic="true">
         [{index + 1} / {a.files.length}]
       </span>
-      <span className="fileLabel">{file.label}</span>
+      <div className="filmstrip">
+        {a.files.length > 1 && (
+          <button className="step" aria-label="Предыдущее изображение" onClick={() => step(-1)}>
+            <Icon name="back" />
+          </button>
+        )}
+        <Thumbs
+          files={a.files}
+          current={index}
+          onClick={(i) => {
+            setZoom(false);
+            setIndex(i);
+          }}
+        />
+        {a.files.length > 1 && (
+          <button className="step" aria-label="Следующее изображение" onClick={() => step(1)}>
+            <Icon name="next" />
+          </button>
+        )}
+      </div>
     </>
   );
   const captions =
@@ -125,7 +156,7 @@ export function Artifact({
       ? ['В подборке', 'К подборке']
       : ['В каталоге', source.label === 'Артефакты' ? 'К каталогу' : 'Назад'];
   return (
-    <main className="record">
+    <main className={file ? 'record hasMedia' : 'record'}>
       <div className="sheet">
         <div className="facts">
           <FactsRow
@@ -142,11 +173,11 @@ export function Artifact({
               {source.name && (
                 <>
                   {' '}
-                  / <a href={source.href}>{source.name}</a>
+                  / <a href={source.href}>{typeset(source.name)}</a>
                 </>
               )}
             </div>
-            <h1>{a.title}</h1>
+            <h1>{typeset(a.title)}</h1>
             {staff && (
               <a className="editLink" href={hrefFor(a, true)}>
                 Редактировать <Icon name="arrow" />
@@ -155,14 +186,14 @@ export function Artifact({
           </FactsRow>
           {a.desc && (
             <FactsRow label="Описание" kind="desc">
-              {a.desc}
+              {typeset(a.desc)}
             </FactsRow>
           )}
-          {a.date && <FactsRow label="Дата">{fullDate(a.date)}</FactsRow>}
+          {a.date && <FactsRow label="Дата">{typeset(fullDate(a.date))}</FactsRow>}
           {a.category && (
             <FactsRow label="Категория" kind="links">
               <button onClick={() => category(a.category)}>
-                {a.category}
+                {typeset(a.category)}
                 <Icon name="arrow" />
               </button>
             </FactsRow>
@@ -173,7 +204,7 @@ export function Artifact({
         </div>
         <div className="siblings">
           <div>
-            {captions[0]}
+            {typeset(captions[0])}
             <span>
               {rank + 1} из {arr.length}
             </span>
@@ -183,7 +214,7 @@ export function Artifact({
             return (
               <a key={d} href={other ? hrefFor(other, false, source.href) : source.href}>
                 {d < 0 && <Icon name="back" />}
-                <span>{other?.title || captions[1]}</span>
+                <span>{typeset(other?.title || captions[1])}</span>
                 {d > 0 && <Icon name="next" />}
               </a>
             );
@@ -193,12 +224,16 @@ export function Artifact({
       <div className="mediaSide">
         {file ? (
           <>
-            <button className="mainImage" aria-label="Открыть изображение" onClick={() => setFull(true)}>
+            <button
+              className={file.label === 'Фотография' ? 'mainImage photo' : 'mainImage'}
+              aria-label="Открыть изображение"
+              onClick={() => setFull(true)}
+            >
               <img src={src(file)} alt={a.title + ' — ' + file.label} />
             </button>
             <div className="mediaTools">
               {controls}
-              <button className="expand" onClick={() => setFull(true)}>
+              <button className="expand" aria-label="Развернуть" onClick={() => setFull(true)}>
                 Развернуть
                 <Icon name="expand" />
               </button>
@@ -219,7 +254,7 @@ export function Artifact({
         >
           <div className="lightBody">
             <div className="lightBar">
-              <span>{a.title}</span>
+              <span>{typeset(a.title)}</span>
               <button
                 onClick={() => {
                   setFull(false);
@@ -235,19 +270,7 @@ export function Artifact({
                 <img src={src(file)} alt={file.label} />
               </button>
             </div>
-            <div className="mediaTools">
-              {a.files.length > 1 && (
-                <button className="step" aria-label="Предыдущее изображение" onClick={() => step(-1)}>
-                  <Icon name="back" />
-                </button>
-              )}
-              {controls}
-              {a.files.length > 1 && (
-                <button className="step" aria-label="Следующее изображение" onClick={() => step(1)}>
-                  <Icon name="next" />
-                </button>
-              )}
-            </div>
+            <div className="mediaTools">{controls}</div>
           </div>
         </Dialog>
       )}

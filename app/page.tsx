@@ -289,9 +289,9 @@ export default function ArchivePage() {
         </div>
       )}
       {msg && (
-        <button className="message" role="status" onClick={() => note('')}>
+        <div className="toast" role="status">
           {msg}
-        </button>
+        </div>
       )}
       {view}
     </>

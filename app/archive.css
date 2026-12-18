@@ -25,6 +25,12 @@ body {
   background: var(--paper);
   color: var(--ink);
 }
+html {
+  scroll-padding-top: var(--header);
+}
+html:has(.record) {
+  scroll-padding-bottom: var(--footer);
+}
 body,
 button,
 select,
@@ -185,7 +191,8 @@ sup {
   height: var(--header);
   grid-template-columns: var(--lead) calc(var(--left) - var(--lead)) 1fr;
   border-bottom: var(--line);
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 4;
   background: var(--paper);
 }
@@ -553,7 +560,10 @@ nav a:hover {
   min-width: 0;
 }
 .facts {
-  flex: 1;
+  flex: 1 0 auto;
+}
+.facts .fact {
+  flex-shrink: 0;
 }
 .fact {
   display: grid;
@@ -567,7 +577,7 @@ nav a:hover {
   border-top: var(--line);
 }
 .facts .fact:last-child {
-  flex: 1;
+  flex: 1 0 auto;
   min-height: 80px;
 }
 .factName,
@@ -618,6 +628,7 @@ nav a:hover {
 }
 .desc .factValue {
   white-space: pre-wrap;
+  text-wrap: pretty;
   min-height: 144px;
 }
 .links .factValue {
@@ -646,6 +657,11 @@ nav a:hover {
   text-underline-offset: 4px;
 }
 .siblings {
+  position: sticky;
+  bottom: 0;
+  background: var(--paper);
+  z-index: 2;
+  flex-shrink: 0;
   display: grid;
   grid-template-columns: var(--lead) 1fr 1fr;
   min-height: var(--footer);
@@ -681,7 +697,7 @@ nav a:hover {
 .uploadSide {
   border-left: var(--line);
   position: sticky;
-  top: 0;
+  top: var(--header);
   display: flex;
   flex-direction: column;
   align-self: start;
@@ -703,6 +719,9 @@ nav a:hover {
 .mainImage {
   cursor: zoom-in;
 }
+.mainImage.photo {
+  padding: 0;
+}
 .mainImage img,
 .editImage > img {
   width: 100%;
@@ -718,6 +737,19 @@ nav a:hover {
   justify-content: flex-start;
   flex: none;
   min-width: 0;
+}
+.filmstrip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  align-self: stretch;
+  gap: 8px;
+  min-width: 0;
+}
+.filmstrip .thumbs {
+  min-width: 0;
+  overscroll-behavior-x: contain;
 }
 .thumbs {
   display: flex;
@@ -742,11 +774,14 @@ nav a:hover {
   outline-offset: -2px;
 }
 .counter {
+  flex: 0 0 64px;
+  font-variant-numeric: tabular-nums;
   font-size: 16px;
   white-space: nowrap;
   color: var(--dim);
 }
 .expand {
+  flex-shrink: 0;
   border-left: var(--line);
   align-self: stretch;
   padding: 0 var(--pad);
@@ -779,6 +814,12 @@ nav a:hover {
   min-height: 64px;
   flex: none;
 }
+dialog button[aria-label='Закрыть']:focus-visible,
+.deleteFile:focus-visible,
+.clear:focus-visible {
+  outline: none;
+  background: #dcdcd6;
+}
 .lightBar > span {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -789,8 +830,12 @@ nav a:hover {
   padding: 0 var(--pad);
   justify-content: center;
 }
+.lightBody .mediaTools::after {
+  content: '';
+  flex: 0 0 64px;
+}
 .step {
-  width: 50px;
+  width: 44px;
   height: 100%;
   flex-shrink: 0;
 }
@@ -831,15 +876,13 @@ nav a:hover {
   height: calc(100dvh - var(--header));
   object-fit: cover;
   position: sticky;
-  top: 0;
+  top: var(--header);
 }
 .linked {
   border-top: var(--line);
 }
-.groupPage .factValue {
-  max-width: 990px;
-}
 .groupPage .desc .factValue {
+  max-width: 990px;
   min-height: 0;
 }
 .notready {
@@ -882,10 +925,6 @@ nav a:hover {
   inset: auto auto 0 0;
   background: var(--paper);
   justify-content: center;
-}
-.editTop {
-  position: sticky;
-  top: 0;
 }
 .editPath,
 .editActions {
@@ -1042,10 +1081,8 @@ nav a:hover {
   text-underline-offset: 4px;
 }
 .uploadSide {
-  top: var(--header);
   align-self: stretch;
   min-height: 440px;
-  position: sticky;
 }
 .uploadEmpty {
   height: 100%;
@@ -1083,6 +1120,17 @@ nav a:hover {
 .makeCover {
   white-space: nowrap;
   font-size: 16px;
+}
+.toast {
+  position: fixed;
+  right: var(--pad);
+  bottom: calc(var(--pad) + env(safe-area-inset-bottom));
+  z-index: 10;
+  pointer-events: none;
+  max-width: calc(100vw - 2 * var(--pad));
+  padding: 12px 18px;
+  background: var(--ink);
+  color: var(--paper);
 }
 .message,
 .storageError {
@@ -1176,6 +1224,8 @@ body:has(dialog[open]) {
   .siblings a:hover,
   .directory:hover,
   .expand:hover,
+  .step:hover,
+  .lightBar button:hover,
   .choose > button:hover,
   .filters label:hover {
     background: #dfdfd9;
@@ -1197,7 +1247,7 @@ body:has(dialog[open]) {
   }
   .deleteFile:hover,
   .another:hover {
-    outline: var(--line);
+    background: #dfdfd9;
   }
 }
 @media (max-width: 1280px) {
@@ -1384,9 +1434,6 @@ body:has(dialog[open]) {
   .editTools select {
     font-size: 16px;
   }
-  .mediaTools .fileLabel {
-    display: none;
-  }
   .code {
     font-size: 14px;
   }
@@ -1503,14 +1550,43 @@ body:has(dialog[open]) {
   .withHero > div {
     border: 0;
   }
-  .mediaTools .fileLabel {
-    display: inline;
-  }
   .recordHeader .factValue {
     justify-content: center;
   }
-  .siblings {
-    min-height: 90px;
+  html:has(.record) {
+    --pager: 68px;
+    --gallery: 0px;
+    scroll-padding-bottom: calc(var(--pager) + var(--gallery) + env(safe-area-inset-bottom));
+  }
+  html:has(.record.hasMedia) {
+    --gallery: 68px;
+  }
+  .record {
+    padding-bottom: calc(var(--pager) + var(--gallery) + env(safe-area-inset-bottom));
+  }
+  .record .siblings,
+  .mediaSide .mediaTools {
+    position: fixed;
+    left: 0;
+    right: 0;
+    min-height: 0;
+    z-index: 2;
+  }
+  .record .siblings {
+    bottom: 0;
+    height: calc(var(--pager) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .record .siblings > * {
+    padding-block: 4px;
+    gap: 6px;
+  }
+  .mediaSide .mediaTools {
+    bottom: calc(var(--pager) + env(safe-area-inset-bottom));
+    height: var(--gallery);
+  }
+  .mediaSide {
+    height: min(54svh, 520px);
   }
   .editTitle {
     order: 0;
@@ -1825,20 +1901,13 @@ body:has(dialog[open]) {
   .desc .factValue {
     min-height: 110px;
   }
-  .mediaSide {
-    height: min(65svh, 550px);
-  }
   .mediaTools {
     gap: 12px;
   }
-  .mediaTools button,
-  .mediaTools .fileLabel {
+  .mediaTools button {
     font-size: 16px;
   }
-  .mediaTools .fileLabel {
-    display: none;
-  }
-  .mainImage {
+  .mainImage:not(.photo) {
     padding: 22px;
   }
   .expand {
@@ -2042,6 +2111,12 @@ body:has(dialog[open]) {
     width: 100%;
     height: 56px;
   }
+  .toast {
+    font-size: 16px;
+  }
+  .toast:has(~ main .phoneDock) {
+    bottom: calc(104px + env(safe-area-inset-bottom));
+  }
   .message,
   .storageError {
     width: max-content;
@@ -2049,7 +2124,7 @@ body:has(dialog[open]) {
     font-size: 16px;
   }
   .lightBody {
-    grid-template-rows: 60px 1fr 72px;
+    grid-template-rows: 60px minmax(0, 1fr) 72px;
   }
   .lightBar > span {
     font-size: 16px;
@@ -2061,10 +2136,31 @@ body:has(dialog[open]) {
     min-width: 180vw;
   }
   .step {
-    width: 32px;
+    width: 40px;
+  }
+  .counter,
+  .lightBody .mediaTools::after {
+    flex-basis: 52px;
+  }
+  .filmstrip {
+    gap: 4px;
+  }
+}
+@media (max-width: 520px), (min-width: 901px) and (max-width: 1100px) {
+  .mediaSide .expand {
+    font-size: 0;
+    gap: 0;
+    padding: 0 16px;
   }
 }
 @media (max-width: 420px) {
+  .mediaSide .mediaTools,
+  .lightBody .mediaTools {
+    gap: 6px;
+  }
+  .step {
+    width: 36px;
+  }
   :root {
     --pad: 14px;
     --lead: 116px;
@@ -2198,9 +2294,6 @@ body:has(dialog[open]) {
   }
   .tile .tileCaption {
     min-height: 96px;
-  }
-  .mediaSide .mediaTools {
-    overflow: hidden;
   }
 }
 @media (max-width: 420px) {
