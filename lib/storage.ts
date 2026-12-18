@@ -90,5 +90,5 @@ export async function readPhoto(file: File) {
   } catch {
     throw new Error('Изображение не открывается. Попробуйте другой файл.');
   }
-  return { src: data, label: 'Фотография' };
+  return { src: data, label: '' };
 }

@@ -713,14 +713,13 @@ nav a:hover {
   justify-content: center;
   position: relative;
   flex: 1;
-  padding: clamp(28px, 6.8vh, 64px) 36px;
   min-height: 0;
+}
+.editImage {
+  padding: clamp(28px, 6.8vh, 64px) 36px;
 }
 .mainImage {
   cursor: zoom-in;
-}
-.mainImage.photo {
-  padding: 0;
 }
 .mainImage img,
 .editImage > img {
@@ -808,12 +807,27 @@ nav a:hover {
   border-bottom: var(--line);
   background: var(--paper);
 }
+.lightBody:focus,
+.lightBar .closeViewer,
+.lightBar .closeViewer:focus,
+.navToggle:focus {
+  outline: none;
+  box-shadow: none;
+}
+.lightBar .closeViewer,
+.navToggle {
+  -webkit-appearance: none;
+  appearance: none;
+  border: 0;
+  -webkit-tap-highlight-color: transparent;
+}
 .lightBar button {
   align-self: stretch;
   width: 68px;
   min-height: 64px;
   flex: none;
 }
+.navToggle:focus-visible,
 dialog button[aria-label='Закрыть']:focus-visible,
 .deleteFile:focus-visible,
 .clear:focus-visible {
@@ -1112,12 +1126,11 @@ dialog button[aria-label='Закрыть']:focus-visible,
   height: 44px;
   background: var(--paper);
 }
-.editTools select {
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.makeCover:disabled {
+  visibility: hidden;
 }
 .makeCover {
+  flex: none;
   white-space: nowrap;
   font-size: 16px;
 }
@@ -1420,7 +1433,6 @@ body:has(dialog[open]) {
   .choices .factValue {
     column-gap: 14px;
   }
-  .mainImage,
   .editImage {
     padding: 32px 18px;
   }
@@ -1430,9 +1442,6 @@ body:has(dialog[open]) {
   .mediaTools .expand {
     gap: 8px;
     padding: 0 14px;
-  }
-  .editTools select {
-    font-size: 16px;
   }
   .code {
     font-size: 14px;
@@ -1453,16 +1462,30 @@ body:has(dialog[open]) {
   .thumbs button {
     height: 46px;
   }
-  .editTools {
-    flex-wrap: wrap;
-  }
 }
 @media (max-width: 900px) {
   .top {
-    grid-template-columns: var(--lead) 1fr 64px;
+    grid-template-columns: minmax(0, 1fr) 64px;
+  }
+  .top .logo {
+    display: none;
   }
   .searchArea {
-    padding-inline: 16px;
+    min-width: 0;
+    border-right: 0;
+    padding: 0 0 0 18px;
+    gap: 0;
+  }
+  .top .account {
+    flex: 0 0 64px;
+    height: 100%;
+    justify-content: center;
+  }
+  .top .account.staff:after {
+    display: none;
+  }
+  .top .clear {
+    flex: 0 0 44px;
   }
   .navToggle {
     display: flex;
@@ -1527,7 +1550,7 @@ body:has(dialog[open]) {
     flex-wrap: wrap;
   }
   .top .search {
-    gap: 8px;
+    gap: 12px;
   }
   .record,
   .editContent,
@@ -1627,19 +1650,6 @@ body:has(dialog[open]) {
   textarea {
     font-size: 18px;
     letter-spacing: -0.02em;
-  }
-  .top {
-    grid-template-columns: var(--lead) 1fr 50px;
-  }
-  .logo .ico {
-    width: 90px;
-  }
-  .top .account {
-    width: 24px;
-  }
-  .searchArea {
-    gap: 5px;
-    padding-inline: 12px;
   }
   .search input {
     font-size: 18px;
@@ -1907,9 +1917,6 @@ body:has(dialog[open]) {
   .mediaTools button {
     font-size: 16px;
   }
-  .mainImage:not(.photo) {
-    padding: 22px;
-  }
   .expand {
     padding-inline: 14px;
   }
@@ -2010,9 +2017,6 @@ body:has(dialog[open]) {
   }
   .editTools .thumbs {
     flex: 1;
-  }
-  .editTools select {
-    max-width: 108px;
   }
   .editTools .makeCover {
     font-size: 14px;
@@ -2253,7 +2257,7 @@ body:has(dialog[open]) {
   .shortPrompt {
     display: block;
     position: absolute;
-    left: 42px;
+    left: 48px;
     pointer-events: none;
     color: var(--dim);
   }

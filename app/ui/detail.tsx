@@ -224,12 +224,8 @@ export function Artifact({
       <div className="mediaSide">
         {file ? (
           <>
-            <button
-              className={file.label === 'Фотография' ? 'mainImage photo' : 'mainImage'}
-              aria-label="Открыть изображение"
-              onClick={() => setFull(true)}
-            >
-              <img src={src(file)} alt={a.title + ' — ' + file.label} />
+            <button className="mainImage" aria-label="Открыть изображение" onClick={() => setFull(true)}>
+              <img src={src(file)} alt={a.title} />
             </button>
             <div className="mediaTools">
               {controls}
@@ -252,7 +248,7 @@ export function Artifact({
             setZoom(false);
           }}
         >
-          <div className="lightBody">
+          <div className="lightBody" tabIndex={-1} data-initial-focus>
             <div className="lightBar">
               <span>{typeset(a.title)}</span>
               <button
@@ -260,6 +256,7 @@ export function Artifact({
                   setFull(false);
                   setZoom(false);
                 }}
+                className="closeViewer"
                 aria-label="Закрыть"
               >
                 <Icon name="close" />
@@ -267,7 +264,7 @@ export function Artifact({
             </div>
             <div className={'zoomArea ' + (zoom ? 'zoomed' : '')}>
               <button onClick={() => setZoom(!zoom)} aria-label={zoom ? 'Уменьшить' : 'Увеличить'}>
-                <img src={src(file)} alt={file.label} />
+                <img src={src(file)} alt={a.title} />
               </button>
             </div>
             <div className="mediaTools">{controls}</div>

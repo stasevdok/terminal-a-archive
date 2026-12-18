@@ -431,23 +431,8 @@ export function Editor({
               </div>
               <div className={'mediaTools editTools ' + (data.files.length === 1 ? 'oneFile' : '')}>
                 <Thumbs files={data.files} current={index} onClick={select} />
-                <select
-                  aria-label="Тип файла"
-                  value={file.label}
-                  onChange={(e) =>
-                    patch({
-                      files: data.files.map((f, i) =>
-                        i === index ? { ...f, label: e.target.value } : f,
-                      ),
-                    })
-                  }
-                >
-                  {['Фотография', 'Скан', 'Документ', 'Эскиз'].map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-                {index > 0 && (
-                  <button className="makeCover" onClick={cover}>
+                {data.files.length > 1 && (
+                  <button className="makeCover" disabled={index === 0} onClick={cover}>
                     На обложку
                   </button>
                 )}

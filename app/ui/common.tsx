@@ -42,6 +42,7 @@ export function Dialog({
   useEffect(() => {
     const node = ref.current!;
     node.showModal();
+    node.querySelector<HTMLElement>('[data-initial-focus]')?.focus({ preventScroll: true });
     return () => node.close();
   }, []);
   return (
@@ -143,19 +144,21 @@ export function Header({
       </div>
       <button
         className="navToggle"
-        aria-label="Меню"
+        aria-label={nav ? 'Закрыть меню' : 'Меню'}
+        aria-controls="archive-nav"
         aria-expanded={nav}
         onClick={() => {
           setNav(!nav);
           setOpen(false);
         }}
       >
-        <Icon name={nav ? 'close' : 'list'} />
+        <Icon name={nav ? 'close' : 'menu'} />
       </button>
-      <nav className={nav ? 'shown' : ''}>
+      <nav id="archive-nav" aria-label="Разделы архива" className={nav ? 'shown' : ''}>
         {Object.entries(sections).map(([key, name]) => (
           <a
             key={key}
+            aria-current={active === key ? 'page' : undefined}
             className={active === key ? 'active' : ''}
             href={base + '/' + sectionHash(key)}
             onClick={() => {
@@ -263,7 +266,7 @@ export function Thumbs({
         <button
           key={i}
           aria-pressed={i === current}
-          aria-label={m.label + ' ' + (i + 1)}
+          aria-label={'Изображение ' + (i + 1) + ' из ' + files.length}
           className={current === i ? 'chosen' : ''}
           onClick={() => onClick(i)}
         >
