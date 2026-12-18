@@ -203,7 +203,7 @@ export function Card({ item: a, staff, from }: { item: Item; staff: boolean; fro
       </div>
       <div className="tilePic">
         {a.files[0] ? (
-          <img src={src(a.files[0])} alt={a.title} loading="lazy" />
+          <img src={src(a.files[0], true)} alt={a.title} loading="lazy" />
         ) : (
           <span className="emptyMedia">{a.code}</span>
         )}
@@ -270,7 +270,7 @@ export function Thumbs({
           className={current === i ? 'chosen' : ''}
           onClick={() => onClick(i)}
         >
-          <img src={src(m)} alt="" />
+          <img src={src(m, true)} alt={m.label} title={m.label || undefined} />
         </button>
       ))}
     </div>

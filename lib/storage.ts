@@ -1,4 +1,5 @@
-import { base, readArchive, seed, type Archive } from './model';
+import { base, readArchive, type Archive } from './model';
+import { seed, withStories } from './stories';
 const url = base + '/__archive';
 const conflict = 'Архив изменился на другом устройстве. Обновите страницу перед сохранением.';
 function openDB() {
@@ -19,7 +20,7 @@ async function browser(data?: Archive) {
     tx.onabort = () => fail(new Error('Не удалось записать архив. Проверьте свободное место.'));
     tx.oncomplete = () => ok(current);
     r.onsuccess = () => {
-      current = r.result || seed;
+      current = r.result ? withStories(r.result) : seed;
       if (!data) return;
       if (data.rev !== current.rev + 1) {
         fail(new Error(conflict));
@@ -45,7 +46,7 @@ export async function loadArchive(local: boolean, revision?: number): Promise<Ar
   });
   if (r.status === 304) return null;
   if (!r.ok) throw new Error('Локальное хранилище недоступно');
-  return readArchive((await r.json()) ?? seed);
+  return withStories(readArchive((await r.json()) ?? seed));
 }
 export async function saveArchive(local: boolean, next: Archive) {
   readArchive(next);

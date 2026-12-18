@@ -202,7 +202,7 @@ export function Catalog(props: Props) {
             <a className="tableRow" key={a.code} href={hrefFor(a, true)}>
               <span className="code">{a.code}</span>
               <span className="rowTitle">
-                {a.files.length > 0 && <img src={src(a.files[0])} alt="" />}
+                {a.files.length > 0 && <img src={src(a.files[0], true)} alt="" />}
                 {typeset(a.title)}
               </span>
               <span className="dim">{a.date}</span>
@@ -244,7 +244,7 @@ export function Directory({ items, group, query }: { items: Item[]; group: Group
                 .filter((i) => i.files.length)
                 .slice(0, 5)
                 .map((a) => (
-                  <img key={a.code} src={src(a.files[0])} alt="" />
+                  <img key={a.code} src={src(a.files[0], true)} alt="" />
                 ))}
             </span>
             <Icon name="arrow" />

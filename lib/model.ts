@@ -23,7 +23,13 @@ export type Item = {
   published: boolean;
   visible: boolean;
 };
-export type Archive = { version: 1; rev: number; next: number; items: Item[] };
+export type Archive = {
+  version: 1;
+  rev: number;
+  next: number;
+  items: Item[];
+  catalogEdition?: number;
+};
 export const story = 'Подсудное дело и недели чистоты';
 export const quote =
   '«Неделя чистоты вообще появилась в „Терминале“, потому что в какой-то момент я поняла, что нас буквально атаковал мусор и срочно нужно предпринимать какие-то меры».';
@@ -41,7 +47,7 @@ export const empty: Item = {
   visible: false,
 };
 const common = { ...empty, visible: true, published: true, category: categories[1], sets: [story] };
-export const seed: Archive = {
+export const initialArchive: Archive = {
   version: 1,
   rev: 0,
   next: 14,
@@ -73,8 +79,15 @@ export function codeFor(n: number, c: string) {
   const prefix = prefixes[categories.indexOf(c)] || 'A';
   return 'T-' + prefix + '-' + String(n).padStart(6, '0');
 }
-export const src = (m: Media) =>
-  m.src.startsWith('data:') ? m.src : base + '/archive/' + m.src + '.jpg';
+const catalogFile = /^stories\/[a-z0-9-]+$/;
+export function src(m: Media, preview = false) {
+  if (m.src.startsWith('data:')) return m.src;
+  if (catalogFile.test(m.src)) {
+    const name = preview ? m.src.replace('stories/', 'stories/thumb/') : m.src;
+    return base + '/archive/' + name + '.webp';
+  }
+  return base + '/archive/' + m.src + '.jpg';
+}
 export const normalize = (s: string) =>
   s
     .toLocaleLowerCase('ru')
@@ -87,12 +100,10 @@ export const available = (a: Item) => a.published && a.visible;
 export const sectionHash = (k: string, v = '') => '#/' + k + (v ? '/' + encodeURIComponent(v) : '');
 export const groupValues = (items: Item[], k: Group) =>
   uniq(items.flatMap((a) => a[k])).sort((a, b) => a.localeCompare(b, 'ru'));
-const months = 'январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь'.split(
-  ' ',
-);
-const gen = 'января февраля марта апреля мая июня июля августа сентября октября ноября декабря'.split(
-  ' ',
-);
+const months =
+  'январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь'.split(' ');
+const gen =
+  'января февраля марта апреля мая июня июля августа сентября октября ноября декабря'.split(' ');
 export function parseDate(value: string) {
   const a = value.trim().split('.').map(Number);
   const [d, m, y] = [a.at(-3) ?? 1, a.at(-2) ?? 1, a.at(-1) ?? 0];
@@ -136,7 +147,8 @@ export function matches(a: Item, query: string) {
     .split(/\s+/)
     .every(
       (t) =>
-        txt.includes(t) || a.code.toLowerCase().replaceAll('-', '').includes(t.replace(/[-—–]/g, '')),
+        txt.includes(t) ||
+        a.code.toLowerCase().replaceAll('-', '').includes(t.replace(/[-—–]/g, '')),
     );
 }
 export function readArchive(value: unknown): Archive {
@@ -149,6 +161,8 @@ export function readArchive(value: unknown): Archive {
   if (
     !v ||
     v.version !== 1 ||
+    (v.catalogEdition !== undefined &&
+      (!Number.isSafeInteger(v.catalogEdition) || v.catalogEdition < 0)) ||
     !Number.isSafeInteger(v.rev) ||
     v.rev < 0 ||
     !Array.isArray(v.items) ||
@@ -184,6 +198,7 @@ export function readArchive(value: unknown): Archive {
         !isString(f.label) ||
         typeof f.src !== 'string' ||
         (!['decree', 'case', 'kitchen'].includes(f.src) &&
+          !catalogFile.test(f.src) &&
           !/^data:image\/(jpeg|png|webp|gif);base64,[a-zA-Z0-9+/]+=*$/.test(f.src))
       )
         bad();

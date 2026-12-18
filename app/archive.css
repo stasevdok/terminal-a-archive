@@ -892,6 +892,11 @@ dialog button[aria-label='Закрыть']:focus-visible,
   position: sticky;
   top: var(--header);
 }
+.groupImage.documentImage {
+  object-fit: contain;
+  padding: 5%;
+  background: var(--surface);
+}
 .linked {
   border-top: var(--line);
 }

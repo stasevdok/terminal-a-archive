@@ -5,13 +5,13 @@ import {
   base,
   groups,
   readArchive,
-  seed,
   sectionHash,
   sections,
   type Group,
   type Item,
   type Archive,
 } from '../lib/model';
+import { seed, withStories } from '../lib/stories';
 import { connect, download, loadArchive, saveArchive } from '../lib/storage';
 import { blankFilters, Catalog, Directory, selectItems, type Order } from './ui/catalog';
 import { GroupPage, Artifact } from './ui/detail';
@@ -140,7 +140,7 @@ export default function ArchivePage() {
   async function restore(file: File) {
     try {
       if (file.size > 150 * 1024 * 1024) throw Error('Размер копии превышает 150 МБ.');
-      const v = readArchive(JSON.parse(await file.text()));
+      const v = withStories(readArchive(JSON.parse(await file.text())));
       if (
         !window.confirm(
           'Заменить текущий каталог из ' +

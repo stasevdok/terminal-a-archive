@@ -3,8 +3,6 @@ import { useEffect, useState } from 'react';
 import {
   sectionHash,
   sections,
-  quote,
-  story,
   fullDate,
   src,
   groups,
@@ -12,6 +10,7 @@ import {
   type Group,
   type Item,
 } from '../../lib/model';
+import { stories, bookUrl } from '../../lib/stories';
 import { Dialog, FactsRow, Icon, Thumbs, Tiles, hrefFor } from './common';
 function Relations({ group, names }: { group: Group; names: string[] }) {
   if (!names.length) return null;
@@ -38,8 +37,13 @@ export function GroupPage({
   staff: boolean;
 }) {
   const related = items.filter((a) => a[kind].includes(name));
-  const feature = kind === 'sets' && name === story;
-  const hasPhoto = feature && related.some((a) => a.files.some((f) => f.src === 'kitchen'));
+  const feature = kind === 'sets' ? stories.find((s) => s.name === name) : undefined;
+  const hero =
+    feature &&
+    related
+      .flatMap((a) => a.files)
+      .find((f) => f.src === 'stories/' + feature.hero || f.src === feature.hero);
+  const hasPhoto = Boolean(hero);
   const label = { sets: 'Подборка', people: 'Человек', events: 'Событие' }[kind];
   return (
     <main className={'groupPage ' + (hasPhoto ? 'withHero' : '')}>
@@ -51,24 +55,40 @@ export function GroupPage({
           <h1>{typeset(name)}</h1>
         </FactsRow>
         {feature && (
-          <FactsRow label="История" kind="desc">
-            {typeset(quote)}
-          </FactsRow>
+          <>
+            <FactsRow label="Период">{typeset(feature.period)}</FactsRow>
+            <FactsRow label="История" kind="desc">
+              {typeset(feature.text)}
+            </FactsRow>
+          </>
         )}
         {groups
           .filter((g) => g !== kind)
           .map((g) => (
             <Relations key={g} group={g} names={uniq(related.flatMap((a) => a[g]))} />
           ))}
+        {feature && (
+          <FactsRow label="Источник" kind="links">
+            <a href={bookUrl} target="_blank" rel="noopener noreferrer">
+              {typeset('12 историй «Терминала»')}
+              <Icon name="arrow" />
+            </a>
+          </FactsRow>
+        )}
         <div className="linked">
           <Tiles small={hasPhoto} items={related} staff={staff} from={sectionHash(kind, name)} />
         </div>
       </div>
-      {hasPhoto && (
+      {hero && (
         <img
-          className="groupImage"
-          src={src({ src: 'kitchen', label: '' })}
-          alt="Положение у мойки в кухне Терминала А"
+          className={
+            'groupImage' +
+            (['stories/book', 'stories/map-door', 'stories/voyage-cut'].includes(hero.src)
+              ? ' documentImage'
+              : '')
+          }
+          src={src(hero)}
+          alt={hero.label || name}
         />
       )}
     </main>
@@ -224,8 +244,12 @@ export function Artifact({
       <div className="mediaSide">
         {file ? (
           <>
-            <button className="mainImage" aria-label="Открыть изображение" onClick={() => setFull(true)}>
-              <img src={src(file)} alt={a.title} />
+            <button
+              className="mainImage"
+              aria-label="Открыть изображение"
+              onClick={() => setFull(true)}
+            >
+              <img src={src(file)} alt={file.label || a.title} />
             </button>
             <div className="mediaTools">
               {controls}
@@ -264,7 +288,7 @@ export function Artifact({
             </div>
             <div className={'zoomArea ' + (zoom ? 'zoomed' : '')}>
               <button onClick={() => setZoom(!zoom)} aria-label={zoom ? 'Уменьшить' : 'Увеличить'}>
-                <img src={src(file)} alt={a.title} />
+                <img src={src(file)} alt={file.label || a.title} />
               </button>
             </div>
             <div className="mediaTools">{controls}</div>
